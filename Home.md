@@ -1,5 +1,3 @@
-Based on your feedback, here's a revised draft of the front page for your AVrC Wiki that incorporates the additional information:
-
 # AVrC Wiki - Home Page
 
 ## Welcome to the AVrC Wiki
