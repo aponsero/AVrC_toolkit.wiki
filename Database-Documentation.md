@@ -118,14 +118,96 @@ Collection of tables providing merged annotation obtained from different viral a
 
 The complete dataset of 1,018,941 unique sequences is available as a fasta format in the file "AVrCv1_allsequences.fasta". The "AVrCv1_allrepresentatives.fasta" is a fasta format file containing the 449,859 representative sequences obtained for each vOTU. The fasta sequence header for these files match the contig_id in the AVrC database tables.
 
-## AVrC Subsets
+## Database Access
 
-To allow for easy download, the following subsets are available:
+### Direct Download Options
 
-**Subset 1 (AVrC_subset1_HQ folder):** High Quality representative sequences
-- Subset of 130,092 representative vOTU sequences classified as "Complete" or "High Quality" by CheckV
+The AVrC database is available for download through Zenodo: [https://doi.org/10.5281/zenodo.11426065](https://doi.org/10.5281/zenodo.11426065)
 
-**Subset 2 (AVrC_subset2_Bacterio folder):** Bacteriophage representative sequences
-- Subset of 380,747 representative vOTU sequences classified as belonging to the "Uroviricota", "Phixviricota", "Hofneiviricota" phyla by GeNomad.
+The complete database package includes:
+- Full sequence files (FASTA format)
+- Metadata tables (CSV format)
+- SQLite database file (AVrC_V1.db)
 
-For each subset, the gzip package contains the metadata summary and the fasta files for the representative sequences.
+For users who prefer not to download the entire database, we recommend using the AVrC Toolkit's `download` command, which provides a streamlined way to access the database and its subsets.
+
+### Available Subsets
+
+To facilitate usage with different storage and computational constraints, AVrC offers pre-filtered subsets:
+
+1. **Complete Dataset (all)**
+   - All 449,859 representative vOTU sequences
+   - Full metadata and annotations
+   - Recommended for comprehensive analyses with adequate computational resources
+
+2. **High-Quality Subset (hq)**
+   - 130,092 representative vOTU sequences classified as "Complete" or "High Quality" by CheckV
+   - Ideal for applications requiring higher confidence in viral sequence completeness
+   - Located in AVrC_subset1_HQ folder
+
+3. **Bacteriophage Subset (phage)**
+   - 380,747 representative vOTU sequences classified as belonging to bacteriophage phyla
+   - Specifically includes "Uroviricota", "Phixviricota", "Hofneiviricota" phyla
+   - Useful for phage-focused studies
+   - Located in AVrC_subset2_Bacterio folder
+
+### SQLite and CSV Formats Usage
+
+The AVrC database is provided in both SQLite and CSV formats to accommodate different workflow preferences:
+
+**SQLite Format (AVrC_V1.db)**
+- Self-contained, cross-platform database file
+- Allows complex queries and joins across tables
+
+Example SQLite usage in Python:
+```python
+import sqlite3
+
+# Connect to the database
+conn = sqlite3.connect('AVrC_V1.db')
+cursor = conn.cursor()
+
+# Example query: Find high-quality sequences from a specific phylum
+query = """
+SELECT s.contig_id, s.vOTU_ID, q.contig_length, v.Phylum 
+FROM SequenceTable s
+JOIN Merged_Quality q ON s.contig_id = q.contig_id
+JOIN Merged_ViralDesc v ON s.contig_id = v.contig_id
+WHERE q.checkv_quality = 'High-quality' AND v.Phylum = 'Uroviricota'
+"""
+cursor.execute(query)
+results = cursor.fetchall()
+
+# Close connection
+conn.close()
+```
+
+**CSV Format (database_csv folder)**
+- Simple, human-readable tabular format
+- Easy to import into spreadsheet software or statistical packages
+- Recommended for:
+  - Quick data inspection and exploration
+  - Compatibility with tools that don't support SQLite
+  - One-off analyses of specific tables
+
+Example CSV usage in Python:
+```python
+import pandas as pd
+
+# Load tables
+sequence_table = pd.read_csv('AvRCv1.SequenceTable.csv')
+quality_table = pd.read_csv('AvRCv1.Merged_Quality.csv')
+viral_desc_table = pd.read_csv('AvRCv1.Merged_ViralDesc.csv')
+
+# Example: Merge tables and filter
+merged_data = pd.merge(sequence_table, quality_table, on='contig_id')
+merged_data = pd.merge(merged_data, viral_desc_table, on='contig_id')
+
+# Filter for high-quality Uroviricota sequences
+filtered_data = merged_data[
+    (merged_data['checkv_quality'] == 'High-quality') & 
+    (merged_data['Phylum'] == 'Uroviricota')
+]
+```
+
+For most users, the AVrC Toolkit provides the most convenient way to interact with the database, handling downloads and filtering operations through a simple command-line interface.
