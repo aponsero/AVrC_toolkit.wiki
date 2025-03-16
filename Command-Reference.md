@@ -110,8 +110,7 @@ avrc filter data/ \
 **Host-specific filtering:**
 ```
 avrc filter data/ \
-  --host-domain Bacteria \
-  --host-phylum Firmicutes \
+  --host-phylum Bacillota \
   --output both \
   --output-dir filtered/
 ```
@@ -119,23 +118,11 @@ avrc filter data/ \
 **Combined filtering:**
 ```
 avrc filter data/ \
-  --quality Complete \
   --min-length 10000 \
-  --phylum Uroviricota \
   --lifestyle temperate \
-  --host-genus Bacteroides \
+  --host-genus Campylobacter \
   --output both \
-  --output-dir bacteroides_phages/
-```
-
-**Filtering with multiple criteria from the same category:**
-Multiple values can be provided for host taxonomy fields. For example, to filter for phages that target either Bacteroides or Prevotella:
-
-```
-avrc filter data/ \
-  --host-genus Bacteroides --host-genus Prevotella \
-  --output both \
-  --output-dir gut_commensals_phages/
+  --output-dir campylobacter_phages/
 ```
 
 ## Output Files
